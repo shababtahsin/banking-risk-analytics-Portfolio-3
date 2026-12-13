@@ -199,6 +199,146 @@ SELECT
 FROM banking;
 
 
+
+
+
+
+
+
+-- -------------------------------------------------------
+-- 1.6 — Create Staging Table
+-- -------------------------------------------------------
+
+CREATE TABLE banking_clean LIKE banking;
+
+INSERT INTO banking_clean
+SELECT *
+FROM banking;
+
+SELECT *
+FROM banking_clean;
+
+
+-- -------------------------------------------------------
+-- 1.7 — Identify Text Standardisation Issues
+-- -------------------------------------------------------
+
+SELECT
+    name,
+    TRIM(name),
+    nationality,
+    TRIM(nationality),
+    occupation,
+    TRIM(occupation),
+    banking_contact,
+    TRIM(banking_contact),
+    fee_structure,
+    TRIM(fee_structure),
+    loyalty_classification,
+    TRIM(loyalty_classification)
+FROM banking_clean;
+
+
+-- -------------------------------------------------------
+-- 1.8 — Identify Missing and Invalid Values
+-- -------------------------------------------------------
+
+SELECT *
+FROM banking_clean
+WHERE name IS NULL
+   OR TRIM(name) = ''
+   OR nationality IS NULL
+   OR TRIM(nationality) = ''
+   OR occupation IS NULL
+   OR TRIM(occupation) = '';
+
+SELECT *
+FROM banking_clean
+WHERE age < 18
+   OR age > 120
+   OR estimated_income < 0
+   OR amount_of_credit_cards < 0
+   OR properties_owned < 0
+   OR joined_bank > CURDATE();
+
+SELECT *
+FROM banking_clean
+WHERE TRIM(fee_structure) NOT IN ('Low', 'Mid', 'High')
+   OR br_id NOT IN (1, 2, 3, 4)
+   OR gender_id NOT IN (1, 2);
+
+
+-- -------------------------------------------------------
+-- 1.9 — Update and Standardise Staging Table
+-- -------------------------------------------------------
+
+UPDATE banking_clean
+SET name = NULLIF(TRIM(name), ''),
+    nationality = NULLIF(TRIM(nationality), ''),
+    occupation = NULLIF(TRIM(occupation), ''),
+    banking_contact = NULLIF(TRIM(banking_contact), ''),
+    fee_structure = NULLIF(TRIM(fee_structure), ''),
+    loyalty_classification = NULLIF(TRIM(loyalty_classification), '');
+
+
+-- -------------------------------------------------------
+-- 1.10 — Post-Cleaning Validation
+-- -------------------------------------------------------
+
+-- Validate standardised values
+
+SELECT DISTINCT nationality
+FROM banking_clean;
+
+SELECT DISTINCT occupation
+FROM banking_clean;
+
+SELECT DISTINCT fee_structure
+FROM banking_clean;
+
+SELECT DISTINCT loyalty_classification
+FROM banking_clean;
+
+
+-- Validate duplicate client IDs
+
+SELECT
+    client_id,
+    COUNT(*) AS occurrences
+FROM banking_clean
+GROUP BY client_id
+HAVING COUNT(*) > 1;
+
+
+-- Validate record counts and financial totals
+
+SELECT
+    'Original' AS data_source,
+    COUNT(*) AS total_records,
+    SUM(bank_loans) AS total_bank_loans,
+    SUM(bank_deposits) AS total_bank_deposits,
+    SUM(estimated_income) AS total_income
+FROM banking
+
+UNION ALL
+
+SELECT
+    'Cleaned' AS data_source,
+    COUNT(*) AS total_records,
+    SUM(bank_loans) AS total_bank_loans,
+    SUM(bank_deposits) AS total_bank_deposits,
+    SUM(estimated_income) AS total_income
+FROM banking_clean;
+
+
+-- Inspect final cleaned dataset
+
+SELECT *
+FROM banking_clean
+LIMIT 10;
+
+
+
 -- ============================================================
 -- SECTION 2 — FEATURE ENGINEERING
 -- ============================================================
