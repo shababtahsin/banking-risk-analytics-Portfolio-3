@@ -49,17 +49,18 @@ Microsoft SQL Server was used for data preparation, exploration and banking port
 
 | Section | Analysis |
 |---|---|
-| 0 | Database Creation and Data Import |
+| 0 | Database Setup and Data Import |
 | 1 | Data Quality and Profiling |
-| 2 | Feature Engineering |
+| 2 | Data Cleaning and Transformation |
 | 3 | Customer Segmentation |
 | 4 | Loan Portfolio Analysis |
 | 5 | Deposit Portfolio Analysis |
 | 6 | Financial Exposure Analysis |
 | 7 | Customer Growth Analysis |
 | 8 | Estimated Fee Analysis |
-| 9 | Analytical Views |
-| 10 | Executive Summary |
+| 9 | Views |
+| 10 | Stored Procedures |
+| 11 | Conclusions |
 
 ### SQL Techniques
 
@@ -68,9 +69,10 @@ Microsoft SQL Server was used for data preparation, exploration and banking port
 - CASE statements
 - Aggregate functions
 - GROUP BY and HAVING
-- Subqueries
-- Window functions
+- Subqueries and CTEs
+- Window functions (ROW_NUMBER, DENSE_RANK, LAG and rolling totals)
 - Views
+- Stored procedures
 
 ### Example 1 — Data Validation
 
@@ -114,7 +116,28 @@ WHERE bank_loans > (
 
 This identifies 1,205 records with bank loans above the portfolio average for further investigation.
 
-[View SQL Scripts](sql/)
+### Example 4 — Bank Loans Compared with Income
+
+```sql
+SELECT
+    income_band,
+    CAST(AVG(estimated_income) AS DECIMAL(15,2)) AS avg_income,
+    CAST(AVG(bank_loans) AS DECIMAL(15,2)) AS avg_bank_loan,
+    CAST(AVG(bank_loans) / NULLIF(AVG(estimated_income), 0) AS DECIMAL(6,2)) AS loan_to_income
+FROM dbo.banking_clean
+GROUP BY income_band
+ORDER BY avg_income;
+```
+
+| Income Band | Average Income | Average Bank Loan | Loan to Income |
+|---|---:|---:|---:|
+| Low | $64,689 | $436,410 | 6.75 times |
+| Mid | $182,132 | $621,286 | 3.41 times |
+| High | $375,405 | $840,951 | 2.24 times |
+
+Low income clients carry the largest bank loans compared with what they earn.
+
+[View SQL Script](sql/Banking_Complete_SQL_analysis.sql)
 
 ---
 
@@ -251,6 +274,8 @@ Identifies financial exposure indicators requiring further investigation.
 
 These indicators do not predict loan defaults.
 
+**Note:** The headline cards compare each loan with the average for the whole portfolio. The engagement and nationality charts compare each loan with the average of its own group, so their totals differ slightly from the cards (1,208 against 1,205, and 270 against 269).
+
 ---
 
 ### 5.6 Growth Analysis
@@ -317,17 +342,16 @@ Consolidates the most important financial and customer metrics into a management
 
 ## 6. Python Exploratory Data Analysis
 
-Python was used to support SQL and Power BI through statistical exploration and data validation.
+Python was used to support SQL and Power BI through statistical exploration.
 
 ### Analysis Performed
 
-- Missing value and duplicate checks
-- Feature engineering
+- Data type and missing value checks
+- Income band creation
 - Customer segmentation
 - Distribution analysis
 - Correlation analysis
 - Regression visualisations
-- Financial KPI calculations
 
 ### Key Findings
 
@@ -345,16 +369,19 @@ Python was used to support SQL and Power BI through statistical exploration and 
 | Finding | Recommendation |
 |---|---|
 | Business lending dominates exposure | Investigate commercial lending concentration and repayment performance. |
-| 269 records have low income and above-average bank loans | Conduct further affordability assessments. |
+| 269 records have low income and above-average bank loans, worth $244.6M | Conduct affordability assessments on these records first. |
+| Lending is higher than deposits in every banking relationship | Grow deposits, starting with Premium, which has the highest ratio (1.19). |
 | Personal and Jade are major customer segments | Investigate retention and relationship development opportunities. |
 | Estimated fees vary across segments | Review actual fee income and product suitability. |
-| Repeated Client IDs exist | Improve customer identification and data governance. |
+| 59 Client IDs are shared by different people | Improve customer identification and data governance. |
+| 39 records show an age of 17 and hold $21.9M in bank loans | Check that these ages are correct. |
 | Historical financial snapshots are unavailable | Collect dated balance data for genuine financial growth analysis. |
 
 ### Data Quality and Assumptions
 
 - The dataset contains 3,000 records and 2,940 distinct Client IDs.
-- There are 59 repeated Client ID groups. These records were retained rather than automatically deleted.
+- There are 59 repeated Client IDs across 119 records. The names differ under the same ID, so the records were kept.
+- There are no joining dates in 1997 or 1998.
 - Combined lending assumes that bank loans, business lending and credit card balances are separate.
 - Combined deposits assume that bank deposits, savings, checking and foreign currency balances are separate.
 - A row-level deposit comparison was performed, but it does not conclusively establish whether deposit components overlap.
@@ -363,7 +390,7 @@ Python was used to support SQL and Power BI through statistical exploration and 
 - Joining dates represent customer acquisition cohorts, not historical financial reporting dates.
 - Exposure indicators are descriptive and do not predict default.
 
-Core figures were recalculated against the source dataset. Final end-to-end SQL and Python reconciliation remains pending.
+The SQL script runs from start to finish in SQL Server. Core figures were also recalculated against the source dataset.
 
 ---
 
@@ -389,10 +416,10 @@ The resulting dashboard supports informed business decisions while documenting t
 | Component | Link |
 |---|---|
 | Dataset | [Banking.csv](Banking.csv) |
-| SQL Analysis | [SQL Scripts](sql/) |
+| SQL Analysis | [SQL Script](sql/Banking_Complete_SQL_analysis.sql) |
 | Python Analysis | [Python Notebook](python/) |
 | Power BI | [Dashboard](powerbi/) |
-| Business Report | [Report](reports/) |
+| Business Report | [Word Report](reports/Banking_Analytics_Report.docx) |
 | Screenshots | [Dashboard Gallery](corrected_dashboard/) |
 
 ---
