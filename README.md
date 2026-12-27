@@ -137,7 +137,7 @@ ORDER BY avg_income;
 
 Low income clients carry the largest bank loans compared with what they earn.
 
-[View SQL Script](sql/Banking_Complete_SQL_analysis.sql)
+[View SQL Script](sql/p3_Banking_Complete_SQL_analysis.sql)
 
 ---
 
@@ -416,7 +416,7 @@ The resulting dashboard supports informed business decisions while documenting t
 | Component | Link |
 |---|---|
 | Dataset | [Banking.csv](Banking.csv) |
-| SQL Analysis | [SQL Script](sql/Banking_Complete_SQL_analysis.sql) |
+| SQL Analysis | [SQL Script](sql/p3_Banking_Complete_SQL_analysis.sql) |
 | Python Analysis | [Python Notebook](python/) |
 | Power BI | [Dashboard](powerbi/) |
 | Business Report | [Word Report](reports/Banking_Analytics_Report.docx) |
