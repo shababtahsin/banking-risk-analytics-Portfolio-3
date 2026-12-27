@@ -1,5 +1,5 @@
 -- ============================================================
--- BANKING RISK ANALYTICS - FULL SQL SCRIPT
+-- BANKING RISK ANALYTICS - FULL SQL SCRIPT PORT 3
 -- Author:   Shah Tahsin
 -- Database: Microsoft SQL Server (T-SQL)
 -- Data:     Banking.csv (3,000 records)
